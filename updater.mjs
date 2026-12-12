@@ -211,11 +211,27 @@ export async function channelFor(sender) {
   return 'ddc-' + hex(digest).slice(0, 24);
 }
 
+/**
+ * Phần vỏ: bộ cập nhật trên máy (install/macos, install/windows) thay file trên đĩa, manifest.json sau cùng.
+ * Thấy phiên bản trong manifest.json trên đĩa khác bản đang chạy thì nạp lại extension để dùng file mới.
+ */
+export async function watchShell() {
+  try {
+    const disk = await getJSON(chrome.runtime.getURL('manifest.json'));
+    if (disk.version && disk.version !== SHELL_VERSION) chrome.runtime.reload();
+  } catch {}
+}
+
 chrome.alarms.create('ddc-update', {periodInMinutes: 15});
-chrome.alarms.onAlarm.addListener(a => { if (a.name === 'ddc-update') checkUpdate().then(() => applyMode()).catch(() => {}); });
+chrome.alarms.create('ddc-shell', {periodInMinutes: 1});
+chrome.alarms.onAlarm.addListener(a => {
+  if (a.name === 'ddc-update') checkUpdate().then(() => applyMode()).catch(() => {});
+  if (a.name === 'ddc-shell') watchShell();
+});
 chrome.runtime.onStartup.addListener(() => { checkUpdate().then(() => applyMode()).catch(() => {}); });
 chrome.runtime.onInstalled.addListener(() => {
   // Vỏ mới cài/nạp lại: Chrome đã xóa script đăng ký động -> đăng ký lại.
   chrome.storage.local.remove('payloadRegistered').then(() => checkUpdate()).then(() => applyMode()).catch(() => {});
 });
 applyMode().catch(() => {});
+watchShell();

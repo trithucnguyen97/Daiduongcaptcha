@@ -85,9 +85,8 @@ async function updateInfo(force = false) {
         + '(Allow User Scripts; Chrome cũ hơn 138: bật Chế độ dành cho nhà phát triển), rồi tải lại trang web.';
     } else if (st.shellOutdated) {
       tone = 'warn';
-      text = 'Có bản v' + st.latest + ' nhưng cần cài lại gói mới (vỏ ≥ v' + st.minShell + '): tải tại '
-        + 'github.com/trithucnguyen97/Daiduongcaptcha (Code → Download ZIP), giải nén đè vào thư mục cũ '
-        + 'rồi bấm tải lại (↻) ở chrome://extensions.';
+      text = 'Có bản v' + st.latest + ' cần phần vỏ mới (≥ v' + st.minShell + '). Máy đã chạy lệnh cài sẽ tự nhận '
+        + 'trong vòng 15 phút; chưa cài thì xem hướng dẫn tại github.com/trithucnguyen97/Daiduongcaptcha.';
     } else if (st.lastError) {
       tone = 'warn';
       text = st.lastError + (st.mode === 'payload' ? ' Vẫn dùng lõi v' + st.payload + '.' : '');
