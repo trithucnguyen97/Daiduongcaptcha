@@ -1,5 +1,5 @@
 /** Điều phối Chrome: chỉ chuyển ảnh mã sang bộ đọc tại máy, không nhận hay lưu tài khoản/mật khẩu. */
-import {settings} from './core.mjs';
+import {settings, AUTO_REFRESH_ORIGINS} from './core.mjs';
 import {presetFor, channelFor, checkUpdate} from './updater.mjs';
 let creating;
 let pending = 0;
@@ -20,7 +20,7 @@ async function configFor(url, topUrl = url) {
   const top = sites[webOrigin(topUrl)] || {};
   // Cách đọc sẵn theo cổng (sites.json, tự cập nhật cùng phần ruột); người dùng lưu cấu hình trang thì ghi đè.
   return {...settings({...await presetFor(origin), ...global, ...top, ...site}), enabled: global.enabled !== false && top.enabled !== false && site.enabled !== false,
-    autoRefresh: origin === 'https://thuedientu.gdt.gov.vn' && top.autoRefresh !== false && site.autoRefresh !== false,
+    autoRefresh: AUTO_REFRESH_ORIGINS.includes(origin) && top.autoRefresh !== false && site.autoRefresh !== false,
     selection: site.selection || null, origin};
 }
 

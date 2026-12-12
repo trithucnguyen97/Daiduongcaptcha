@@ -124,7 +124,7 @@
     }
   }, true);
   document.addEventListener('click', event => {
-    if (config.origin !== 'https://thuedientu.gdt.gov.vn') return;
+    // Chỉ cổng có nút đổi ảnh đã kiểm (etax-refresh.js) mới trả về ô; các trang khác luôn null.
     if (api.manualEtaxRefreshInput(event)) { epoch++; api.resetEtaxRefresh(); schedule(); }
   }, true);
   document.addEventListener('load', schedule, true);

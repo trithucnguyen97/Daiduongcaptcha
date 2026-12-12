@@ -1,5 +1,6 @@
 /** Thanh bên thật của addon: cấu hình theo trang và điều khiển đọc. */
-const $ = id => document.getElementById(id);
+import {AUTO_REFRESH_ORIGINS} from './core.mjs';
+const $ =id => document.getElementById(id);
 let tabId, origin, initialized = false;
 let saving = false;
 const send = async message => {
@@ -28,7 +29,7 @@ async function update() {
       $('global-enabled').checked = global.enabled !== false;
       initialized = true;
     }
-    $('auto-refresh-setting').hidden = origin !== 'https://thuedientu.gdt.gov.vn';
+    $('auto-refresh-setting').hidden = !AUTO_REFRESH_ORIGINS.includes(origin);
     $('reread-hint').textContent = config.autoRefresh
       ? 'Đọc ảnh hiện tại; nếu chưa rõ, tự đổi ảnh tối đa 2 lần. Bạn vẫn tự nhấn Enter đăng nhập.'
       : 'Đọc lại không đổi ảnh. Muốn mã mới, bấm nút đổi ảnh của website.';

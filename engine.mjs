@@ -2,6 +2,7 @@
 import {decode, supported, agree, settings} from './core.mjs';
 import {preprocess} from './preprocess.mjs';
 import {etaxMasks} from './etax-preprocess.mjs';
+import {flatVariants} from './flat-preprocess.mjs';
 ort.env.wasm.wasmPaths = chrome.runtime.getURL('vendor/');
 ort.env.wasm.numThreads = 1;
 ort.env.wasm.proxy = false;
@@ -93,26 +94,53 @@ async function readModel(reader, source, variant, config) {
   }
 }
 
-/** Nhận ảnh eTax, mô hình/kết quả cũ/cấu hình; đọc bổ sung khi nền vàng nhỏ, không phủ quyết ứng viên cũ đủ mạnh. */
-async function rescueEtax(source, readers, choices, config) {
+/**
+ * Cách tạo bản đọc bổ sung theo cổng: chỉ chạy khi hai mô hình chưa cùng chốt trên ảnh gốc.
+ * pooled: gom mọi bản phụ vào một lần lọc (eTax, bản phụ là các mặt nạ màu của cùng một ảnh nhỏ).
+ * each: mỗi bản phụ phải qua đủ bộ lọc như ảnh gốc (bốn biến thể, hai mô hình cùng chốt), ít nhất hai bản
+ * chốt cùng một mã và không bản nào chốt mã khác. Gom chung cho dichvucong làm lỏng bộ lọc, sinh mã sai (13/12).
+ */
+const RESCUES = {
+  'https://thuedientu.gdt.gov.vn': {masks: etaxMasks, mode: 'pooled'},
+  'https://dichvucong.gdt.gov.vn': {masks: flatVariants, mode: 'each'},
+};
+
+/** Nhận ảnh, mô hình/kết quả cũ/cấu hình và cách tạo bản phụ; đọc bổ sung, không phủ quyết ứng viên cũ đủ mạnh. */
+async function rescue(source, readers, choices, config, {masks: makeMasks, mode}) {
   const ctx = source.getContext('2d', {willReadFrequently: true});
   const pixels = ctx.getImageData(0, 0, source.width, source.height).data;
-  const masks = etaxMasks(pixels, source.width, source.height);
+  const masks = makeMasks(pixels, source.width, source.height);
   if (!masks.length) return null;
   const canvases = masks.map(mask => {
     const canvas = document.createElement('canvas'); canvas.width = mask.width; canvas.height = mask.height;
     canvas.getContext('2d').putImageData(new ImageData(mask.data, mask.width, mask.height), 0, 0);
     return canvas;
   });
+  const consistent = text => text && choices.every(choice => !choice || choice.text === text) ? text : null;
   try {
+    if (mode === 'each') {
+      const found = new Map();
+      for (const canvas of canvases) {
+        const extra = [];
+        for (const reader of readers) {
+          const readings = [];
+          for (let i = 0; i < 4; i++) readings.push(await readModel(reader, canvas, i, config));
+          extra.push(supported(readings, config));
+        }
+        const text = agree(...extra);
+        if (text) found.set(text, (found.get(text) || 0) + 1);
+      }
+      // Một bản phụ đơn lẻ từng đọc nhầm 0 gạch chéo thành o/e; cần ít nhất hai bản cùng chốt.
+      const [[text, count] = []] = found;
+      return found.size === 1 && count >= 2 ? consistent(text) : null;
+    }
     const extra = [];
     for (const reader of readers) {
       const readings = [];
       for (const canvas of canvases) readings.push(await readModel(reader, canvas, 0, config));
       extra.push(supported(readings, config));
     }
-    const text = agree(...extra);
-    return text && choices.every(choice => !choice || choice.text === text) ? text : null;
+    return consistent(agree(...extra));
   } finally { canvases.forEach(canvas => { canvas.width = 0; canvas.height = 0; }); }
 }
 
@@ -133,8 +161,9 @@ export async function recognize(data, rawConfig) {
       choices.push(supported(readings, config));
     }
     let text = agree(...choices);
-    // Chỉ eTax có ảnh nền vàng nhỏ mới đọc bổ sung; hai cổng đang chạy và bộ lọc chắc chắn giữ nguyên.
-    if (!text && rawConfig?.origin === 'https://thuedientu.gdt.gov.vn') text = await rescueEtax(canvas, readers, choices, config);
+    // Chỉ cổng có mẫu ảnh đã đo (RESCUES) mới đọc bổ sung; các cổng khác và bộ lọc chắc chắn giữ nguyên.
+    const extra = Object.hasOwn(RESCUES, rawConfig?.origin) && RESCUES[rawConfig.origin];
+    if (!text && extra) text = await rescue(canvas, readers, choices, config, extra);
     return {text, elapsed: Math.round(performance.now() - start)};
   } finally { canvas.width = 0; canvas.height = 0; }
 }

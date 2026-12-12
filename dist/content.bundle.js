@@ -1,6 +1,6 @@
-/* Đại Dương CAPTCHA — content.bundle.js v1.0.0 (đã ký; build 2026-12-12T02:21:02.056Z) */
-globalThis.__ddcPayload = "1.0.0";
-try { document.documentElement.setAttribute("data-ddc-payload", "1.0.0"); } catch (e) {}
+/* Đại Dương CAPTCHA — content.bundle.js v1.0.1 (đã ký; build 2026-12-12T17:49:48.019Z) */
+globalThis.__ddcPayload = "1.0.1";
+try { document.documentElement.setAttribute("data-ddc-payload", "1.0.1"); } catch (e) {}
 // ---- detect.js
 /** Tìm ảnh và ô CAPTCHA trong DOM/Shadow DOM mở; không đọc giá trị tài khoản, mật khẩu hay OTP. */
 (() => {
@@ -261,7 +261,7 @@ try { document.documentElement.setAttribute("data-ddc-payload", "1.0.0"); } catc
 })();
 
 // ---- etax-refresh.js
-/** Đổi ảnh eTax chưa đọc chắc: đúng nút làm mới, tối đa hai lần cho mỗi lượt người dùng, không gửi form. */
+/** Đổi ảnh mã cổng thuế chưa đọc chắc: đúng nút làm mới, tối đa hai lần cho mỗi lượt người dùng, không gửi form. */
 (() => {
   const api = globalThis.BkfAssist;
   let attempts = 0, halted = false;
@@ -271,37 +271,60 @@ try { document.documentElement.setAttribute("data-ddc-payload", "1.0.0"); } catc
   api.resetEtaxRefresh = () => { attempts = 0; halted = false; };
 
   /** Nhận phần tử; kiểm đúng biểu tượng làm mới đã quan sát trên eTax, không suy đoán nút Đăng nhập. */
-  function isRefreshIcon(element) {
+  function isEtaxIcon(element) {
     if (!(element instanceof HTMLImageElement)) return false;
     try { return new URL(element.currentSrc || element.src, location.href).pathname.endsWith('/bab/lam_moi.png'); }
     catch { return false; }
   }
 
+  /**
+   * Nút đổi ảnh đã kiểm theo cổng. Mỗi mục: cụm chứa ảnh+ô+nút, nút trong cụm, ảnh hiện tại trong cụm,
+   * nút người dùng vừa bấm (click thật) và ô mã thuộc cụm đó.
+   * dichvucong (13/12): hộp «Nhập thông tin đăng nhập» #modalLdap, ảnh img#image-capt, ô input[name=captcha],
+   * nút #btnReloadCaptcha chỉ gọi reloadCaptcha() (đổi src ảnh), không gửi form.
+   */
+  const SITES = {
+    'https://thuedientu.gdt.gov.vn': {
+      cluster: ({image, input}) => image.id === 'safecode' && input.id === 'vcode' ? input.closest('.khung_nhap_mxn') : null,
+      button: container => [...container.querySelectorAll('img[onclick]')].find(isEtaxIcon) || null,
+      image: container => container.querySelector('img#safecode'),
+      clicked: target => isEtaxIcon(target) ? target.closest('.khung_nhap_mxn')?.querySelector('input#vcode') : null,
+    },
+    'https://dichvucong.gdt.gov.vn': {
+      cluster: ({image, input}) => image.id === 'image-capt' && input.name === 'captcha' ? input.closest('.modal-content') : null,
+      button: container => container.querySelector('button#btnReloadCaptcha'),
+      image: container => container.querySelector('img#image-capt'),
+      clicked: target => target instanceof Element && target.closest('button#btnReloadCaptcha')
+        ? target.closest('.modal-content')?.querySelector('input[name="captcha"]') : null,
+    },
+  };
+  const site = () => Object.hasOwn(SITES, location.origin) ? SITES[location.origin] : null;
+
   /** Nhận click thật; trả ô mã thuộc cùng cụm làm mới để hủy lượt tự động cũ khi người dùng tự đổi ảnh. */
   api.manualEtaxRefreshInput = event => {
-    if (!event.isTrusted || !isRefreshIcon(event.target)) return null;
-    return event.target.closest('.khung_nhap_mxn')?.querySelector('input#vcode') || null;
+    if (!event.isTrusted) return null;
+    return site()?.clicked(event.target) || null;
   };
 
-  /** Nhận cặp ảnh/ô; tìm biểu tượng có onclick trong đúng cụm và đang thấy, không bấm nút gửi hoặc liên kết khác. */
-  function refreshIcon({image, input}) {
-    if (image.id !== 'safecode' || input.id !== 'vcode') return null;
-    const container = input.closest('.khung_nhap_mxn');
-    if (!container?.contains(image)) return null;
-    const icon = [...container.querySelectorAll('img[onclick]')].find(isRefreshIcon);
+  /** Nhận cặp ảnh/ô; tìm nút làm mới trong đúng cụm và đang thấy, không bấm nút gửi hoặc liên kết khác. */
+  function refreshIcon(pair) {
+    const rules = site();
+    const container = rules?.cluster(pair);
+    if (!container?.contains(pair.image) || !container.contains(pair.input)) return null;
+    const icon = rules.button(container);
     if (!icon) return null;
     const rect = icon.getBoundingClientRect();
     if (!rect.width || !rect.height || rect.x < 0 || rect.y < 0 || rect.right > innerWidth || rect.bottom > innerHeight) return null;
     const hit = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
-    return hit === icon ? icon : null;
+    return hit && icon.contains(hit) ? icon : null;
   }
 
   /**
    * Nhận cặp, cấu hình và guard kiểm trạng thái hiện tại; trả changed/limited/stopped/skipped/unchanged.
-   * Chỉ click ảnh làm mới eTax sau OCR null; chờ ảnh thực sự đổi, dừng nếu người dùng gõ hoặc website không phản hồi.
+   * Chỉ bấm nút làm mới sau OCR null; chờ ảnh thực sự đổi, dừng nếu người dùng gõ hoặc website không phản hồi.
    */
   api.tryEtaxRefresh = async (pair, config, {fingerprint, guard, status}) => {
-    if (config.origin !== 'https://thuedientu.gdt.gov.vn' || !config.autoRefresh) return 'skipped';
+    if (!site() || config.origin !== location.origin || !config.autoRefresh) return 'skipped';
     if (halted || attempts >= 2) return 'limited';
     const icon = refreshIcon(pair);
     if (!icon) return 'skipped';
@@ -319,7 +342,8 @@ try { document.documentElement.setAttribute("data-ddc-payload", "1.0.0"); } catc
     while (performance.now() < deadline) {
       await pause(180);
       if (!guard()) return 'stopped';
-      const image = pair.input.closest('.khung_nhap_mxn')?.querySelector('img#safecode');
+      const container = site().cluster(pair);
+      const image = container && site().image(container);
       if (!image?.complete || !image.naturalWidth) continue;
       try {
         if (api.fingerprint(await api.capture(image)) !== fingerprint) return 'changed';
@@ -457,7 +481,7 @@ try { document.documentElement.setAttribute("data-ddc-payload", "1.0.0"); } catc
     }
   }, true);
   document.addEventListener('click', event => {
-    if (config.origin !== 'https://thuedientu.gdt.gov.vn') return;
+    // Chỉ cổng có nút đổi ảnh đã kiểm (etax-refresh.js) mới trả về ô; các trang khác luôn null.
     if (api.manualEtaxRefreshInput(event)) { epoch++; api.resetEtaxRefresh(); schedule(); }
   }, true);
   document.addEventListener('load', schedule, true);
