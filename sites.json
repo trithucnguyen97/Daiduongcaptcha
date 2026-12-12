@@ -1,0 +1,7 @@
+[
+  {
+    "origin": "^https://([a-z0-9-]+\\.)*easyinvoice\\.com\\.vn$",
+    "config": {"charset": "digits", "length": 4},
+    "note": "EasyInvoice: mã luôn 4 chữ số; «Tự nhận» bỏ sót 2/13 ảnh mẫu, «4 chữ số» đọc đúng 13/13."
+  }
+]

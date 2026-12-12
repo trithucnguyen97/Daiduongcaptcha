@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đại Dương CAPTCHA</title><link rel="stylesheet" href="panel.css"></head>
+<body>
+  <header class="brand"><img class="brand-logo" src="icons/daiduong.png" width="36" height="36" alt="Đại Dương">
+    <div><h1>Đại Dương CAPTCHA</h1><p>Trợ lý đọc mã xác nhận</p></div></header>
+  <main>
+    <section class="card status-card" aria-labelledby="status-title">
+      <div class="row"><h2 id="status-title">Trên trang này</h2><label class="switch-label">
+        <input id="site-enabled" type="checkbox" checked><span>Bật</span></label></div>
+      <p id="origin" class="origin">Đang kết nối…</p>
+      <div id="status" class="status" role="status" aria-live="polite">Đang tìm ảnh mã xác nhận…</div>
+      <output id="code" class="code" aria-label="Mã đã điền">—</output>
+      <p id="detail" class="detail">Mở trang đăng nhập có ảnh mã chữ hoặc số.</p>
+      <button id="reread" class="primary" type="button">Đọc lại ảnh hiện tại</button>
+      <p id="reread-hint" class="hint">Đọc lại không đổi ảnh. Muốn mã mới, bấm nút đổi ảnh của website.</p>
+      <button id="pick" class="secondary" type="button">Chọn ảnh và ô mã trên trang</button>
+    </section>
+    <section class="card" aria-labelledby="settings-title">
+      <h2 id="settings-title">Cách đọc cho trang này</h2>
+      <label class="field">Loại ký tự<select id="charset"><option value="alnum">Chữ + số</option>
+        <option value="digits">Chỉ số</option><option value="letters">Chỉ chữ</option></select></label>
+      <label class="field">Chữ hoa / thường<select id="letter-case"><option value="upper">Chữ HOA</option>
+        <option value="lower">Chữ thường</option><option value="exact">Giữ hoa / thường</option></select></label>
+      <label class="field">Số ký tự<select id="length"><option value="0">Tự nhận (3–10 ký tự)</option>
+        <option value="3">3 ký tự</option><option value="4">4 ký tự</option><option value="5">5 ký tự</option>
+        <option value="6">6 ký tự</option><option value="7">7 ký tự</option><option value="8">8 ký tự</option>
+        <option value="9">9 ký tự</option><option value="10">10 ký tự</option></select></label>
+      <div id="auto-refresh-setting" hidden>
+        <label class="check"><input id="auto-refresh" type="checkbox" checked>Tự đổi ảnh mã khó</label>
+        <p class="hint">Thuế điện tử: tối đa 2 lần; dừng khi bạn nhập mã bằng tay.</p>
+      </div>
+      <button id="reset" class="text-button" type="button">Quên vùng đã chọn trên trang này</button>
+      <p id="saved" class="hint" aria-live="polite"></p>
+    </section>
+    <section class="card" aria-labelledby="control-title"><h2 id="control-title">Điều khiển chung</h2>
+      <label class="check"><input id="global-enabled" type="checkbox" checked>Bật tiện ích trên các trang web</label>
+      <p class="hint">Nhận dạng ngay trên máy. Không gửi ảnh lên máy chủ, không thu thập mật khẩu và không tự đăng nhập.</p>
+    </section>
+    <section class="card" aria-labelledby="update-title">
+      <div class="row"><h2 id="update-title">Cập nhật</h2><span id="update-version" class="version"></span></div>
+      <p id="update-detail" class="detail update-detail" aria-live="polite">Đang kiểm tra bản mới…</p>
+      <button id="open-settings" class="secondary" type="button" hidden>Mở cài đặt tiện ích</button>
+      <button id="check-update" class="text-button" type="button">Kiểm tra bản mới</button>
+    </section>
+    <p class="hint limits">Hỗ trợ CAPTCHA ảnh chữ/số. Mã khó có thể cần nhập tay. Không hỗ trợ kéo thả, chọn hình,
+      reCAPTCHA/Turnstile, khung bị hạn chế hoặc ảnh bị chặn CORS.</p>
+  </main>
+  <footer><span class="footer-brand"><img src="icons/daiduong.png" width="18" height="18" alt="">Đại Dương</span>
+    <span>Đọc tại máy</span></footer>
+  <script type="module" src="panel.mjs"></script>
+</body></html>

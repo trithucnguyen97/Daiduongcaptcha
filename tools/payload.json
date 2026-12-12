@@ -1,0 +1,18 @@
+{
+  "name": "Đại Dương CAPTCHA",
+  "version": "1.0.0",
+  "minShell": "0.2.0",
+  "marker": "data-ddc-payload",
+  "files": [
+    {
+      "src": ["detect.js", "capture.js", "picker.js", "etax-refresh.js", "content.js"],
+      "out": "content.bundle.js",
+      "world": "USER_SCRIPT"
+    },
+    {
+      "src": "sites.json",
+      "out": "sites.json",
+      "world": "DATA"
+    }
+  ]
+}

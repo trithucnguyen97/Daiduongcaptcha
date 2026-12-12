@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "Đại Dương CAPTCHA — Đọc mã xác nhận",
+  "version": "0.2.0",
+  "description": "Đọc và điền mã chữ/số ngay trên máy. Người dùng tự kiểm tra và nhấn Enter đăng nhập. Phần chính tự cập nhật từ GitHub (đã ký).",
+  "minimum_chrome_version": "120",
+  "permissions": [
+    "storage",
+    "offscreen",
+    "sidePanel",
+    "scripting",
+    "userScripts",
+    "alarms"
+  ],
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.mjs",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "Mở Đại Dương CAPTCHA"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; connect-src 'self' https://raw.githubusercontent.com; img-src 'self' data: blob:"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "shell-cs.js"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_idle"
+    }
+  ]
+}
