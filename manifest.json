@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Đại Dương CAPTCHA — Đọc mã xác nhận",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Đọc và điền mã chữ/số ngay trên máy. Người dùng tự kiểm tra và nhấn Enter đăng nhập. Phần chính tự cập nhật từ GitHub (đã ký).",
   "minimum_chrome_version": "120",
   "permissions": [

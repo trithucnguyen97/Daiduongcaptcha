@@ -13,7 +13,7 @@
  */
 const MATCHES = ['http://*/*', 'https://*/*'];
 const BUNDLED_ID = 'ddc-bundled';
-const BUNDLED_JS = ['detect.js', 'capture.js', 'picker.js', 'etax-refresh.js', 'content.js'];
+const BUNDLED_JS = ['detect.js', 'capture.js', 'picker.js', 'etax-refresh.js', 'mst-status.js', 'content.js'];
 export const SHELL_VERSION = chrome.runtime.getManifest().version;
 
 let lastError = '', lastCheckAt = 0, checking = null, applying = null, presetsP = null, pubKeyP = null, channelKeyP = null;
@@ -89,7 +89,9 @@ export async function userScriptsOk() {
 
 async function registerBundled() {
   const found = await chrome.scripting.getRegisteredContentScripts({ids: [BUNDLED_ID]});
-  if (found.length) return;
+  // Bản vỏ mới có thể thêm file: đăng ký lại khi danh sách đã lưu khác BUNDLED_JS.
+  if (found.length && found[0].js?.join() === BUNDLED_JS.join()) return;
+  if (found.length) await chrome.scripting.unregisterContentScripts({ids: [BUNDLED_ID]});
   await chrome.scripting.registerContentScripts([{id: BUNDLED_ID, matches: MATCHES, js: BUNDLED_JS, allFrames: true,
     matchOriginAsFallback: true, runAt: 'document_idle', persistAcrossSessions: true}]);
 }

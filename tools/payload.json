@@ -1,6 +1,6 @@
 {
   "name": "Đại Dương CAPTCHA",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "minShell": "0.2.0",
   "marker": "data-ddc-payload",
   "files": [
@@ -10,6 +10,7 @@
         "capture.js",
         "picker.js",
         "etax-refresh.js",
+        "mst-status.js",
         "content.js"
       ],
       "out": "content.bundle.js",
