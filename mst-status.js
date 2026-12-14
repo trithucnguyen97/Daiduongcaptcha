@@ -1,7 +1,7 @@
 /**
  * Tra cứu MST (tracuunnt.gdt.gov.vn): tô badge cho ô ở cột «Trạng thái MST».
  *   xanh lá: «NNT đang hoạt động…»;  cam: «tạm ngừng hoạt động»;  đỏ: các trạng thái «ngừng hoạt động» còn lại.
- * Trạng thái khác giữ nguyên. Cột địa chỉ có nút «Chép». Dòng có MST (hoặc tên) trùng 100% với điều kiện vừa tra được làm nổi bật.
+ * Dòng ngừng hoạt động tô nền đỏ nhạt (tạm ngừng: cam nhạt) cho cả dòng. Trạng thái khác giữ nguyên. Cột địa chỉ có nút «Chép». Dòng có MST (hoặc tên) trùng 100% với điều kiện vừa tra được làm nổi bật.
  * Chỉ đổi giao diện: giữ nguyên chữ trong ô (vẫn bôi đen/sao chép được), không gửi gì đi, không đụng ô mã xác nhận.
  * Bảng kết quả (14/12): hàng tiêu đề «STT | MST | Tên người nộp thuế | Địa chỉ… | Cơ quan thuế quản lý | Trạng thái MST»;
  * sau khi tra, trang trả lại ô MST/tên với value= điều kiện đã gửi (defaultValue, không đổi khi người dùng gõ tiếp).
@@ -9,14 +9,14 @@
 (() => {
   if (location.origin !== 'https://tracuunnt.gdt.gov.vn' || globalThis.__ddcMstStatus) return;
   globalThis.__ddcMstStatus = true;
-  const MARK = 'data-ddc-mst-status', MATCH = 'data-ddc-mst-match', COPY = 'data-ddc-mst-copy';
+  const MARK = 'data-ddc-mst-status', MATCH = 'data-ddc-mst-match', COPY = 'data-ddc-mst-copy', TINT = 'data-ddc-mst-row';
   const normalize = text => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[\u0111\u0110]/g, 'd').replace(/\s+/g, ' ').trim().toLowerCase();
   // Thứ tự quan trọng: «tạm ngừng» phải kiểm trước «ngừng hoạt động».
   const KINDS = [
     {name: 'active', test: /^nnt dang hoat dong\b/, background: '#16a34a'},
-    {name: 'paused', test: /\btam ngung hoat dong\b/, background: '#ea580c'},
-    {name: 'stopped', test: /\bngung hoat dong\b/, background: '#dc2626'},
+    {name: 'paused', test: /\btam ngung hoat dong\b/, background: '#ea580c', row: {background: '#ffedd5', color: '#9a3412'}},
+    {name: 'stopped', test: /\bngung hoat dong\b/, background: '#dc2626', row: {background: '#fee2e2', color: '#991b1b'}},
   ];
 
   /** Nhận một hàng; trả vị trí cột thật của từng ô (tính colspan) để khớp ô dữ liệu với ô tiêu đề. */
@@ -37,6 +37,11 @@
       + 'color:#fff;font-weight:600;line-height:1.4';
     span.append(...cell.childNodes);
     cell.append(span);
+    // Tô cả dòng (nền nhạt + chữ đậm màu) để nhìn lướt cũng thấy chi nhánh đã ngừng.
+    const row = kind.row && cell.parentElement;
+    if (!row) return;
+    row.setAttribute(TINT, kind.name);
+    for (const td of row.cells) { td.style.background = kind.row.background; td.style.color = kind.row.color; }
   }
 
   /** Điều kiện đã tra (giá trị trang trả về trong ô form, không phải chữ người dùng đang gõ dở). */
@@ -49,7 +54,7 @@
   function highlight(row, cell) {
     row.setAttribute(MATCH, '');
     for (const td of row.cells) {
-      td.style.background = '#fef3c7';
+      if (!row.hasAttribute(TINT)) td.style.background = '#fef3c7';
       td.style.borderTop = td.style.borderBottom = '3px solid #f59e0b';
     }
     row.cells[0].style.borderLeft = '3px solid #f59e0b';
