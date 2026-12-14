@@ -1,6 +1,6 @@
-/* Đại Dương CAPTCHA — content.bundle.js v1.0.4 (đã ký; build 2026-12-14T04:46:54.744Z) */
-globalThis.__ddcPayload = "1.0.4";
-try { document.documentElement.setAttribute("data-ddc-payload", "1.0.4"); } catch (e) {}
+/* Đại Dương CAPTCHA — content.bundle.js v1.0.5 (đã ký; build 2026-12-14T04:49:21.830Z) */
+globalThis.__ddcPayload = "1.0.5";
+try { document.documentElement.setAttribute("data-ddc-payload", "1.0.5"); } catch (e) {}
 // ---- detect.js
 /** Tìm ảnh và ô CAPTCHA trong DOM/Shadow DOM mở; không đọc giá trị tài khoản, mật khẩu hay OTP. */
 (() => {
@@ -358,7 +358,7 @@ try { document.documentElement.setAttribute("data-ddc-payload", "1.0.4"); } catc
 /**
  * Tra cứu MST (tracuunnt.gdt.gov.vn): tô badge cho ô ở cột «Trạng thái MST».
  *   xanh lá: «NNT đang hoạt động…»;  cam: «tạm ngừng hoạt động»;  đỏ: các trạng thái «ngừng hoạt động» còn lại.
- * Trạng thái khác giữ nguyên. Dòng có MST (hoặc tên) trùng 100% với điều kiện vừa tra được làm nổi bật.
+ * Trạng thái khác giữ nguyên. Cột địa chỉ có nút «Chép». Dòng có MST (hoặc tên) trùng 100% với điều kiện vừa tra được làm nổi bật.
  * Chỉ đổi giao diện: giữ nguyên chữ trong ô (vẫn bôi đen/sao chép được), không gửi gì đi, không đụng ô mã xác nhận.
  * Bảng kết quả (14/12): hàng tiêu đề «STT | MST | Tên người nộp thuế | Địa chỉ… | Cơ quan thuế quản lý | Trạng thái MST»;
  * sau khi tra, trang trả lại ô MST/tên với value= điều kiện đã gửi (defaultValue, không đổi khi người dùng gõ tiếp).
@@ -366,7 +366,7 @@ try { document.documentElement.setAttribute("data-ddc-payload", "1.0.4"); } catc
 (() => {
   if (location.origin !== 'https://tracuunnt.gdt.gov.vn' || globalThis.__ddcMstStatus) return;
   globalThis.__ddcMstStatus = true;
-  const MARK = 'data-ddc-mst-status', MATCH = 'data-ddc-mst-match';
+  const MARK = 'data-ddc-mst-status', MATCH = 'data-ddc-mst-match', COPY = 'data-ddc-mst-copy';
   const normalize = text => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[\u0111\u0110]/g, 'd').replace(/\s+/g, ' ').trim().toLowerCase();
   // Thứ tự quan trọng: «tạm ngừng» phải kiểm trước «ngừng hoạt động».
@@ -418,6 +418,47 @@ try { document.documentElement.setAttribute("data-ddc-payload", "1.0.4"); } catc
     cell.append(document.createElement('br'), tag);
   }
 
+  /** Chép chữ vào bộ nhớ tạm; trang cũ không có navigator.clipboard thì dùng ô ẩn + execCommand. */
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch {}
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+    document.body.append(area);
+    area.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch {}
+    area.remove();
+    return ok;
+  }
+
+  /** Thêm nút «Chép» sau địa chỉ; chép đúng chữ địa chỉ trang hiển thị (gộp khoảng trắng), không kèm chữ của nút. */
+  function copyButton(cell) {
+    const text = cell.textContent.replace(/\s+/g, ' ').trim();
+    cell.setAttribute(COPY, '');
+    if (!text) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = '⧉ Chép';
+    button.title = 'Chép địa chỉ';
+    button.style.cssText = 'margin-left:6px;padding:1px 8px;border:1px solid #2563eb;border-radius:999px;background:#eff6ff;'
+      + 'color:#1d4ed8;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;user-select:none;vertical-align:middle';
+    let reset;
+    button.addEventListener('click', async event => {
+      event.preventDefault(); event.stopPropagation();
+      const ok = await copyText(text);
+      button.textContent = ok ? '✓ Đã chép' : 'Chưa chép được';
+      button.style.background = ok ? '#dcfce7' : '#fee2e2';
+      button.style.borderColor = button.style.color = ok ? '#15803d' : '#b91c1c';
+      clearTimeout(reset);
+      reset = setTimeout(() => {
+        button.textContent = '⧉ Chép';
+        button.style.background = '#eff6ff'; button.style.borderColor = '#2563eb'; button.style.color = '#1d4ed8';
+      }, 1500);
+    });
+    cell.append(button);
+  }
+
   /** Tìm mọi bảng có ô tiêu đề «Trạng thái MST»; tô các ô cùng cột theo KINDS và dòng khớp điều kiện tra. */
   function paint() {
     const query = searched();
@@ -428,12 +469,15 @@ try { document.documentElement.setAttribute("data-ddc-payload", "1.0.4"); } catc
       const status = headerAt(rows[head], 'trang thai mst');
       const mst = headerAt(rows[head], 'mst');
       const name = headerAt(rows[head], 'ten nguoi nop thue');
+      const address = columns(rows[head]).find(([, cell]) => normalize(cell.textContent).startsWith('dia chi'))?.[0];
       for (const row of rows.slice(head + 1)) {
         const cell = cellAt(row, status);
         if (cell && !cell.hasAttribute(MARK)) {
           const kind = KINDS.find(k => k.test.test(normalize(cell.textContent)));
           if (kind) badge(cell, kind);
         }
+        const addressCell = cellAt(row, address);
+        if (addressCell && !addressCell.hasAttribute(COPY)) copyButton(addressCell);
         if (row.hasAttribute(MATCH)) continue;
         const mstCell = cellAt(row, mst), nameCell = cellAt(row, name);
         if (query.mst && mstCell && mstCell.textContent.replace(/\s+/g, '') === query.mst) highlight(row, mstCell);
