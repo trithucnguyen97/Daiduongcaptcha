@@ -1,11 +1,11 @@
 {
-  "version": "1.0.2",
+  "version": "1.0.3",
   "minShell": "0.2.0",
   "files": [
     {
       "file": "content.bundle.js",
       "world": "USER_SCRIPT",
-      "sha256": "705367500b9affc476338cbc85fb82e20c013d874e3fddcafb655164c18273df"
+      "sha256": "247740e0e43a7bba1557ffd1e18ee4a4392874f089e49abfef03d6cedd7d1356"
     },
     {
       "file": "sites.json",
@@ -13,7 +13,7 @@
       "sha256": "d76b45bdeaeac3d8bcdabd070cde1bac9aa7f18b62a94c6a9309f3035c5a19c9"
     }
   ],
-  "sig": "xwEr6q1k1WdLQrLItx4QdVHbl2vgW/cMYYfZxSMeZ4483ijl432RjNOUV0Ps9R8TTu8X/+PwD6QJcJpVcMGJLQ==",
-  "shell": "0.3.2",
-  "builtAt": "2026-12-14T04:27:59.647Z"
+  "sig": "MKIdJ2cbay8LRFZ/LVBFSLERlAeqypOFox/NR/kSrUhXLkyb+2+32wTpcve67WrH2JL7ToRJip+nbdV7W+8lFg==",
+  "shell": "0.3.3",
+  "builtAt": "2026-12-14T04:39:50.691Z"
 }
