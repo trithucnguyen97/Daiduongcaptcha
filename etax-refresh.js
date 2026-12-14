@@ -1,4 +1,4 @@
-/** Đổi ảnh mã cổng thuế chưa đọc chắc: đúng nút làm mới, tối đa hai lần cho mỗi lượt người dùng, không gửi form. */
+/** Đổi ảnh mã chưa đọc chắc (cổng thuế, CGV): đúng nút làm mới, tối đa hai lần cho mỗi lượt người dùng, không gửi form. */
 (() => {
   const api = globalThis.BkfAssist;
   let attempts = 0, halted = false;
@@ -33,6 +33,16 @@
       image: container => container.querySelector('img#image-capt'),
       clicked: target => target instanceof Element && target.closest('button#btnReloadCaptcha')
         ? target.closest('.modal-content')?.querySelector('input[name="captcha"]') : null,
+    },
+    // cgv.vn (14/12, Magento): ảnh img.captcha-img#<formId>, ô input[name="captcha[<formId>]"] cùng form,
+    // nút img.captcha-reload trong cùng khung ảnh gọi captcha.refresh() (POST /captcha/refresh, chỉ đổi src ảnh).
+    'https://www.cgv.vn': {
+      cluster: ({image, input}) => image.classList.contains('captcha-img') && image.id
+        && input.name === `captcha[${image.id}]` ? input.closest('form') : null,
+      button: container => container.querySelector('img.captcha-img')?.parentElement?.querySelector('img.captcha-reload') || null,
+      image: container => container.querySelector('img.captcha-img'),
+      clicked: target => target instanceof Element && target.closest('img.captcha-reload')
+        ? target.closest('form')?.querySelector('input[name^="captcha["]') : null,
     },
   };
   const site = () => Object.hasOwn(SITES, location.origin) ? SITES[location.origin] : null;

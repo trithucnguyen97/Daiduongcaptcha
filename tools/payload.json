@@ -1,6 +1,6 @@
 {
   "name": "Đại Dương CAPTCHA",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "minShell": "0.2.0",
   "marker": "data-ddc-payload",
   "files": [

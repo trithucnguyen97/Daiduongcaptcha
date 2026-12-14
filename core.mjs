@@ -1,6 +1,7 @@
 /** Quy tắc giải mã OCR thuần: nhận tensor/cấu hình; trả kết quả có hỗ trợ hoặc null, không gọi mạng. */
-/** Cổng có nút đổi ảnh mã đã kiểm (etax-refresh.js): cho phép tự đổi ảnh khi chưa đọc chắc. */
-export const AUTO_REFRESH_ORIGINS = Object.freeze(['https://thuedientu.gdt.gov.vn', 'https://dichvucong.gdt.gov.vn']);
+/** Trang có nút đổi ảnh mã đã kiểm (etax-refresh.js): cho phép tự đổi ảnh khi chưa đọc chắc. */
+export const AUTO_REFRESH_ORIGINS = Object.freeze(['https://thuedientu.gdt.gov.vn', 'https://dichvucong.gdt.gov.vn',
+  'https://www.cgv.vn']);
 
 export const DEFAULTS = Object.freeze({enabled: true, charset: 'alnum', letterCase: 'upper', length: 0});
 

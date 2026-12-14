@@ -8,5 +8,10 @@
     "origin": "^https://dichvucong\\.gdt\\.gov\\.vn$",
     "config": {"charset": "alnum", "letterCase": "lower", "length": 5},
     "note": "Dịch vụ công Thuế (đăng nhập NNT/doanh nghiệp): mã luôn 5 ký tự chữ thường + số; điền đúng chữ thường như ảnh."
+  },
+  {
+    "origin": "^https://(www\\.)?cgv\\.vn$",
+    "config": {"charset": "alnum", "letterCase": "upper", "length": 6},
+    "note": "CGV (quên mật khẩu/Magento): mã luôn 6 ký tự chữ in hoa + số. «Tự nhận» điền 21/40 ảnh mẫu, «6 ký tự» 27/40 (1 nhầm I→L); ảnh chưa chắc thì tự bấm nút đổi ảnh tối đa 2 lần."
   }
 ]
